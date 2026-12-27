@@ -1,0 +1,96 @@
+spec,predictor,coef,se,pval,n,countries,r2
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",postmat,-0.0299798,0.0085003,0.000420434,79479,64,0.284095
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",ins_lowincome,-0.00555502,0.00581434,0.339375,79479,64,0.284095
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",trust7,0.0352242,0.00667658,1.32187e-07,79479,64,0.284095
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",male,-0.0257124,0.00852868,0.00257135,79479,64,0.284095
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",age_pooled,-0.0677342,0.0121188,2.28155e-08,79479,64,0.284095
+"2026 printing (postmaterialism, low income, seven institutions, unweighted)",edu,-0.0830727,0.00716411,4.3348e-31,79479,64,0.284095
+"As Table 5.1, unweighted",emancipative,-0.0848735,0.0130222,7.14316e-11,80307,64,0.29535
+"As Table 5.1, unweighted",insecurity,0.00506652,0.00452105,0.262436,80307,64,0.29535
+"As Table 5.1, unweighted",inst_trust,0.024792,0.00721353,0.000588462,80307,64,0.29535
+"As Table 5.1, unweighted",age,-0.068871,0.0118475,6.13208e-09,80307,64,0.29535
+"As Table 5.1, unweighted",edu,-0.0719579,0.00630239,3.41737e-30,80307,64,0.29535
+"As Table 5.1, unweighted",income,0.0101345,0.00569088,0.0749409,80307,64,0.29535
+"As Table 5.1, unweighted",male,-0.0433721,0.00957286,5.87778e-06,80307,64,0.29535
+"As Table 5.1, unweighted",urban,-0.00440146,0.0109799,0.68852,80307,64,0.29535
+"2026 printing's measures, weighted",postmat,-0.0276271,0.00794665,0.000507854,79479,64,0.274578
+"2026 printing's measures, weighted",ins_lowincome,-0.00312787,0.00616703,0.61202,79479,64,0.274578
+"2026 printing's measures, weighted",trust7,0.0379955,0.00662666,9.82434e-09,79479,64,0.274578
+"2026 printing's measures, weighted",male,-0.0276425,0.00866734,0.0014263,79479,64,0.274578
+"2026 printing's measures, weighted",age_pooled,-0.0716809,0.0129363,3.00632e-08,79479,64,0.274578
+"2026 printing's measures, weighted",edu,-0.0847757,0.00743045,3.76062e-30,79479,64,0.274578
+As Table 5.1,emancipative,-0.0827593,0.0126185,5.43355e-11,80307,64,0.285276
+As Table 5.1,insecurity,0.00424313,0.00448202,0.343791,80307,64,0.285276
+As Table 5.1,inst_trust,0.0271266,0.00718896,0.000161057,80307,64,0.285276
+As Table 5.1,age,-0.0721373,0.0126537,1.19174e-08,80307,64,0.285276
+As Table 5.1,edu,-0.0738784,0.0065314,1.1542e-29,80307,64,0.285276
+As Table 5.1,income,0.0076168,0.00601899,0.205707,80307,64,0.285276
+As Table 5.1,male,-0.0448229,0.00989723,5.93115e-06,80307,64,0.285276
+As Table 5.1,urban,-0.00514582,0.0111646,0.644865,80307,64,0.285276
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",emancipative,-0.0821755,0.012287,2.26229e-11,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",ins_three,0.0351863,0.00779625,6.38456e-06,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",inst_trust,0.0293704,0.00711636,3.67265e-05,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",age,-0.0673796,0.0114913,4.53109e-09,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",edu,-0.0716039,0.00639103,3.90577e-29,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",income,0.0170681,0.00618855,0.00581529,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",male,-0.0447366,0.0099854,7.45716e-06,80499,64,0.287488
+"Insecurity: finances, cash income, job worry (Q50, Q54, Q142)",urban,-0.00614096,0.0111928,0.583244,80499,64,0.287488
+Insecurity: gone without cash income only (Q54),emancipative,-0.0824954,0.0122274,1.51197e-11,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),ins_cash,0.0406946,0.00743388,4.39483e-08,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),inst_trust,0.0273968,0.00715486,0.000128604,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),age,-0.0694546,0.0119867,6.8595e-09,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),edu,-0.0704291,0.00627707,3.25034e-29,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),income,0.0150465,0.00612703,0.0140591,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),male,-0.0451062,0.0100188,6.72735e-06,80296,64,0.288641
+Insecurity: gone without cash income only (Q54),urban,-0.00511543,0.011194,0.647685,80296,64,0.288641
+Insecurity: job worry only (Q142),emancipative,-0.0816223,0.0124403,5.34079e-11,77919,64,0.278641
+Insecurity: job worry only (Q142),ins_job,0.027328,0.00682479,6.22206e-05,77919,64,0.278641
+Insecurity: job worry only (Q142),inst_trust,0.0281957,0.00705242,6.38759e-05,77919,64,0.278641
+Insecurity: job worry only (Q142),age,-0.0660912,0.0117514,1.86482e-08,77919,64,0.278641
+Insecurity: job worry only (Q142),edu,-0.0732441,0.00659036,1.07446e-28,77919,64,0.278641
+Insecurity: job worry only (Q142),income,0.0086065,0.00613933,0.160956,77919,64,0.278641
+Insecurity: job worry only (Q142),male,-0.0441384,0.0100082,1.03259e-05,77919,64,0.278641
+Insecurity: job worry only (Q142),urban,-0.00545327,0.0115262,0.63613,77919,64,0.278641
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",emancipative,-0.081981,0.012009,8.69364e-12,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",ins_deprivation,0.0610418,0.00841703,4.10123e-13,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",inst_trust,0.0268831,0.0070414,0.000134613,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",age,-0.0685981,0.0116872,4.37111e-09,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",edu,-0.0677872,0.00616276,3.84327e-28,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",income,0.019493,0.00640642,0.00234437,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",male,-0.0450469,0.00998458,6.43272e-06,80434,64,0.29313
+"Insecurity: deprivation: food, medicine, cash (Q51, Q53, Q54)",urban,-0.00681202,0.0109357,0.533339,80434,64,0.29313
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",emancipative,-0.082878,0.0126005,4.78845e-11,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",ins_q46_47_50,0.0108321,0.00502782,0.0312067,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",inst_trust,0.0280307,0.00711895,8.23437e-05,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",age,-0.0728548,0.0127672,1.15382e-08,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",edu,-0.0733305,0.0064742,9.69131e-30,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",income,0.00908968,0.00634747,0.152139,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",male,-0.044691,0.00995879,7.20309e-06,80509,64,0.285299
+"Insecurity: happiness, health, finances (Q46, Q47, Q50)",urban,-0.00560318,0.0110139,0.610936,80509,64,0.285299
+"Insecurity: low income, no separate income term",emancipative,-0.0826334,0.0125691,4.88729e-11,80561,64,0.285105
+"Insecurity: low income, no separate income term",ins_lowincome,-0.00609252,0.00613188,0.320427,80561,64,0.285105
+"Insecurity: low income, no separate income term",inst_trust,0.0265194,0.00721397,0.000236817,80561,64,0.285105
+"Insecurity: low income, no separate income term",age,-0.0720404,0.0127585,1.63793e-08,80561,64,0.285105
+"Insecurity: low income, no separate income term",edu,-0.0738326,0.006554,1.94739e-29,80561,64,0.285105
+"Insecurity: low income, no separate income term",male,-0.0449566,0.00994009,6.10379e-06,80561,64,0.285105
+"Insecurity: low income, no separate income term",urban,-0.00496155,0.0111094,0.655157,80561,64,0.285105
+Trust: adding courts (Q70),emancipative,-0.082874,0.0126625,5.95547e-11,80788,64,0.284886
+Trust: adding courts (Q70),insecurity,0.00430528,0.00435928,0.323343,80788,64,0.284886
+Trust: adding courts (Q70),trust_courts,0.0237014,0.00697505,0.000678746,80788,64,0.284886
+Trust: adding courts (Q70),age,-0.0716751,0.0126005,1.28333e-08,80788,64,0.284886
+Trust: adding courts (Q70),edu,-0.0737289,0.0066051,6.22729e-29,80788,64,0.284886
+Trust: adding courts (Q70),income,0.00745221,0.00606455,0.219141,80788,64,0.284886
+Trust: adding courts (Q70),male,-0.0448522,0.00992146,6.16289e-06,80788,64,0.284886
+Trust: adding courts (Q70),urban,-0.00500509,0.0111559,0.653686,80788,64,0.284886
+No income or urban controls,emancipative,-0.0823829,0.0125543,5.30541e-11,81753,64,0.286709
+No income or urban controls,insecurity,0.00215281,0.00468184,0.645645,81753,64,0.286709
+No income or urban controls,inst_trust,0.0267468,0.00727269,0.000235342,81753,64,0.286709
+No income or urban controls,age,-0.0723876,0.0123219,4.23529e-09,81753,64,0.286709
+No income or urban controls,edu,-0.0733265,0.00656485,5.74708e-29,81753,64,0.286709
+No income or urban controls,male,-0.0442742,0.00994748,8.55534e-06,81753,64,0.286709
+Insecurity without emancipative values or trust,insecurity,-0.000775815,0.00452088,0.863746,81475,64,0.26956
+Insecurity without emancipative values or trust,age,-0.0612048,0.0113127,6.29287e-08,81475,64,0.26956
+Insecurity without emancipative values or trust,edu,-0.0866841,0.00760231,4.07036e-30,81475,64,0.26956
+Insecurity without emancipative values or trust,income,0.00527857,0.00626166,0.39923,81475,64,0.26956
+Insecurity without emancipative values or trust,male,-0.0306606,0.00921135,0.000872943,81475,64,0.26956
+Insecurity without emancipative values or trust,urban,-0.0172831,0.0109605,0.114829,81475,64,0.26956

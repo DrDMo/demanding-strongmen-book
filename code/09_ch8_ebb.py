@@ -1,122 +1,89 @@
 """
 09_ch8_ebb.py
 =============
-Chapter 8: Incidence-based ebb detection.
+Chapter 8: did authoritarian demand recede between survey waves?
 
-Identifies country-level AGP declines across consecutive waves and
-characterises the structural correlates of ebb (H6).
+Table 8.1 compares each country with itself in its previous surveyed wave, on two scales:
+  relative  agp_score, standardized within each wave: position among the countries surveyed then
+  absolute  the mean of the three items on their original 1-4 scale, divided by its SD over all
+            347 country-waves, so that both scales use the same 0.20 SD threshold
 
-Produces:
-  results/tables/ch8_ebb_countries.csv        — countries with observed AGP decline
-  results/tables/ch8_ebb_correlates.csv       — OLS correlates of magnitude of ebb
-  results/figures/ch8_ebb_trajectories.png    — AGP trajectory plots for ebb cases
+Also shows why the chapter's incidence definition of ebb cannot be applied with the relative score:
+average demand is zero in every wave, so estimated risk cannot rise or fall for the world as a whole.
 
-Author: Darin R. Molnar
+Produces: results/tables/ch8_transitions.csv, ch8_transitions_by_country.csv, ch8_incidence_check.csv
+Run after 04_agp_scores.py.
 """
-
-import os, sys
+import os
+import sys
 import numpy as np
 import pandas as pd
-import statsmodels.formula.api as smf
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import warnings
-warnings.filterwarnings("ignore")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import PROC, TABLES, FIGS
+from config import PROC, TABLES
 
-EBB_THRESHOLD = -0.20  # decline of ≥ 0.20 SD across consecutive waves = ebb
+THRESHOLD = 0.20
+ITEMS = ["agp_leader", "agp_army", "agp_nodem"]
+
+
+def rates(change):
+    return pd.Series({"n": len(change), "mean_change": change.mean(),
+                      "fall_pct": 100 * (change <= -THRESHOLD).mean(),
+                      "rise_pct": 100 * (change >= THRESHOLD).mean()})
+
 
 if __name__ == "__main__":
-    print("Chapter 8: Ebb detection")
-    print("=" * 55)
+    ivs = pd.read_parquet(os.path.join(PROC, "ivs_individual.parquet"),
+                          columns=["country_num", "wave_chron", "weight"] + ITEMS).dropna()
+    ivs["x"] = ivs[ITEMS].mean(axis=1) * ivs["weight"]
+    g = ivs.groupby(["country_num", "wave_chron"])[["x", "weight"]].sum()
+    raw = (g["x"] / g["weight"]).rename("raw").reset_index()
 
-    agp = pd.read_parquet(os.path.join(PROC, "agp_country_wave.parquet"))
-    agp["wave_chron"] = agp["wave_chron"].astype(int)
-    agp = agp.sort_values(["country_num", "wave_chron"])
+    agp = pd.read_parquet(os.path.join(PROC, "agp_country_wave.parquet"))[["country_num", "wave_chron", "agp_score"]]
+    d = agp.merge(raw, on=["country_num", "wave_chron"], how="left", validate="1:1")
+    assert d["raw"].notna().all() and d["raw"].between(1, 4).all()
+    raw_sd = d["raw"].std()
+    d["absolute"] = d["raw"] / raw_sd
+    d = d.rename(columns={"agp_score": "relative"}).sort_values(["country_num", "wave_chron"])
+    for c in ("relative", "absolute", "raw", "wave_chron"):
+        d["d_" + c] = d.groupby("country_num")[c].diff()
+    t = d.dropna(subset=["d_relative"]).copy()
+    t["to_wave"] = t["wave_chron"].astype(int)
+    t["from_wave"] = (t["wave_chron"] - t["d_wave_chron"]).astype(int)
 
-    # ── Compute wave-to-wave AGP changes ──────────────────────────────────────
-    agp["agp_lag"] = agp.groupby("country_num")["agp_score"].shift(1)
-    agp["agp_change"] = agp["agp_score"] - agp["agp_lag"]
-    agp["wave_lag"]   = agp.groupby("country_num")["wave_chron"].shift(1)
+    rows = []
+    for scale in ("relative", "absolute"):
+        by = t.groupby(["from_wave", "to_wave"])["d_" + scale].apply(rates).unstack().reset_index()
+        rows += [by.assign(scale=scale),
+                 pd.DataFrame([{"from_wave": "all", "to_wave": "all", **rates(t["d_" + scale]), "scale": scale}])]
+    out = pd.concat(rows, ignore_index=True)
+    out["mean_change_points"] = np.where(out["scale"] == "absolute", out["mean_change"] * raw_sd, np.nan)
+    out.to_csv(os.path.join(TABLES, "ch8_transitions.csv"), index=False, float_format="%.4f")
 
-    # Countries observed in ≥ 2 waves
-    multi_wave = agp.groupby("country_num").filter(lambda x: len(x) >= 2)
+    # the relative counts are the ones the 2026 printing reported: 232 transitions, 40.1% falls, 29.7% rises
+    r = rates(t["d_relative"])
+    assert (int(r["n"]), round(r["fall_pct"], 1), round(r["rise_pct"], 1)) == (232, 40.1, 29.7)
 
-    # ── Classify ebb / rise / stable ─────────────────────────────────────────
-    multi_wave = multi_wave.copy()
-    multi_wave["ebb"]   = (multi_wave["agp_change"] <= EBB_THRESHOLD).astype(int)
-    multi_wave["rise"]  = (multi_wave["agp_change"] >= -EBB_THRESHOLD).astype(int)
-    multi_wave["stable"] = (~multi_wave["ebb"].astype(bool) & ~multi_wave["rise"].astype(bool)).astype(int)
+    by_country = t.groupby("country_num").agg(
+        n=("raw", "size"), relative_falls=("d_relative", lambda s: (s <= -THRESHOLD).sum()),
+        absolute_falls=("d_absolute", lambda s: (s <= -THRESHOLD).sum()),
+        first_to_last_points=("d_raw", "sum")).reset_index()
+    by_country.to_csv(os.path.join(TABLES, "ch8_transitions_by_country.csv"), index=False, float_format="%.4f")
 
-    # Transitions per country
-    transitions = (multi_wave.dropna(subset=["agp_change"])
-                              .groupby("country_num")
-                              .agg(
-                                  n_waves=("wave_chron", "count"),
-                                  n_ebb=("ebb", "sum"),
-                                  n_rise=("rise", "sum"),
-                                  n_stable=("stable", "sum"),
-                                  max_ebb=("agp_change", "min"),
-                                  max_rise=("agp_change", "max"),
-                              ).reset_index())
+    # share of surveyed countries above each ten-year risk threshold, Chapter 7's model, by wave
+    p = 1 / (1 + np.exp(-(-1.735 + 0.660 * d["relative"])))
+    p10 = 1 - (1 - p) ** 2              # two survey waves, as in 08_ch7_forecasting.py
+    inc = pd.DataFrame({f"above_{k:.2f}": (p10 >= k).groupby(d["wave_chron"]).mean() for k in (.25, .30, .35, .40)})
+    inc.insert(0, "countries", d.groupby("wave_chron").size())
+    inc.to_csv(os.path.join(TABLES, "ch8_incidence_check.csv"), float_format="%.4f")
 
-    ebb_countries = transitions[transitions["n_ebb"] >= 1].sort_values("max_ebb")
-    print(f"Countries with ≥1 ebb transition ({EBB_THRESHOLD:.2f} SD): {len(ebb_countries)}")
-    print(f"Total ebb transitions: {int(transitions['n_ebb'].sum())}")
-    print(f"Total rise transitions: {int(transitions['n_rise'].sum())}")
-
-    ebb_countries.to_csv(os.path.join(TABLES, "ch8_ebb_countries.csv"), index=False)
-    print("Saved: ch8_ebb_countries.csv")
-
-    # ── Summary statistics ────────────────────────────────────────────────────
-    print(f"\n── AGP change statistics ───────────────────────────────")
-    changes = multi_wave["agp_change"].dropna()
-    print(f"  N transitions:   {len(changes)}")
-    print(f"  Mean change:     {changes.mean():.3f}")
-    print(f"  Median change:   {changes.median():.3f}")
-    print(f"  SD change:       {changes.std():.3f}")
-    print(f"  Ebb (≤{EBB_THRESHOLD}):    {(changes <= EBB_THRESHOLD).mean():.1%}")
-    print(f"  Rise (≥{-EBB_THRESHOLD}):    {(changes >= -EBB_THRESHOLD).mean():.1%}")
-    print(f"  Stable:          {((changes > EBB_THRESHOLD) & (changes < -EBB_THRESHOLD)).mean():.1%}")
-
-    # ── Magnitude of ebb by wave pair ─────────────────────────────────────────
-    ebb_transitions = multi_wave[multi_wave["ebb"] == 1].copy()
-    wave_pairs = ebb_transitions.groupby(["wave_lag", "wave_chron"]).agg(
-        n_countries=("country_num", "nunique"),
-        mean_ebb_mag=("agp_change", "mean"),
-    ).reset_index()
-    print(f"\n── Ebb by wave transition ──────────────────────────────")
-    print(wave_pairs.to_string(index=False))
-    wave_pairs.to_csv(os.path.join(TABLES, "ch8_ebb_correlates.csv"), index=False)
-
-    # ── Trajectories figure ───────────────────────────────────────────────────
-    # Plot AGP trajectory for the 12 most pronounced ebb cases
-    top_ebb = ebb_countries.head(12)["country_num"].tolist()
-    if len(top_ebb) > 0:
-        n_cols = 4
-        n_rows = int(np.ceil(len(top_ebb) / n_cols))
-        fig, axes = plt.subplots(n_rows, n_cols, figsize=(14, n_rows * 3), sharey=True)
-        axes = axes.flatten()
-        wave_years = {3: 1997, 4: 2001, 5: 2007, 6: 2013, 7: 2019}
-        for i, cnum in enumerate(top_ebb):
-            ax = axes[i]
-            sub = agp[agp["country_num"] == cnum].sort_values("wave_chron")
-            wys  = sub["wave_chron"].map(wave_years)
-            ax.plot(wys, sub["agp_score"], "o-", color="#d62728", linewidth=2, markersize=5)
-            ax.axhline(0, color="grey", linestyle="--", linewidth=0.7)
-            ax.set_title(f"Country {int(cnum)}", fontsize=9)
-            ax.set_xlim(1994, 2022)
-            ax.set_xticks([1997, 2007, 2019])
-            ax.set_xticklabels(["'97", "'07", "'19"], fontsize=7)
-        for j in range(len(top_ebb), len(axes)):
-            axes[j].set_visible(False)
-        fig.suptitle("Countries with Pronounced AGP Decline (Ebb Cases)", fontsize=12)
-        plt.tight_layout()
-        plt.savefig(os.path.join(FIGS, "ch8_ebb_trajectories.png"), dpi=150)
-        plt.close()
-        print("Figure saved: ch8_ebb_trajectories.png")
-
-    print("\nChapter 8 complete.")
+    print(out.round(3).to_string(index=False))
+    print(f"\nSD of country-wave means on the 1-4 scale: {raw_sd:.3f}; threshold = {THRESHOLD * raw_sd:.3f} points")
+    same = (np.sign(t["d_relative"]) == np.sign(t["d_absolute"])).mean()
+    print(f"relative and absolute change agree in sign: {same:.1%}")
+    print(f"countries: {len(by_country)}; with a relative fall {(by_country.relative_falls > 0).sum()}, "
+          f"with an absolute fall {(by_country.absolute_falls > 0).sum()}")
+    f = t[t["d_relative"] <= -THRESHOLD]
+    print(f"of {len(f)} relative falls, {(f['d_absolute'] <= -THRESHOLD).sum()} are absolute falls and "
+          f"{(f['d_absolute'] > 0).sum()} are absolute rises")
+    print(inc.round(3))

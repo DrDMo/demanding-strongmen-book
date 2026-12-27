@@ -2,7 +2,7 @@
 
 Replication code and processed data for:
 
-> Molnar, D. R. (*forthcoming*). *Demanding Strongmen: Values, Insecurity, and the Global Dynamics of Authoritarianism*. Shoreline Publishing Group.
+> Molnar, D. R. (2026). *Demanding Strongmen: Values, Insecurity, and the Global Dynamics of Authoritarianism*. Shoreline Publishing Group.
 
 ---
 
@@ -20,11 +20,16 @@ demanding-strongmen-book/
 │   ├── 02_build_analytic_file.py  # Merge WVS + EVS + ERT; build analytic dataset
 │   ├── 03_agp_alignment_prep.py # Prepare input for alignment CFA (Mplus)
 │   ├── 04_agp_scores.py         # Read Mplus output; construct country-wave AGP scores
+│   ├── 04b_score_check.py       # Chapter 3: what the score is; Chapter 6 under other scorings
 │   ├── 05_ch4_cross_national.py # Chapter 4: Cross-national AGP distribution
-│   ├── 06_ch5_mechanisms.py     # Chapter 5: Individual-level mechanism tests
+│   ├── 06_ch5_mechanisms.py     # Chapter 5: pooled exploratory models (not reported in the book)
+│   ├── 06b_ch5_table51.py       # Chapter 5: Table 5.1 and its sensitivity checks
+│   ├── 06c_ch5_figures.py       # Chapter 5: Figures 5.1, 5.2, 5.4
 │   ├── 07_ch6_hazard_models.py  # Chapter 6: AGP → autocratization hazard models
-│   ├── 08_ch7_trends.py         # Chapter 7: Longitudinal AGP trend analyses
-│   └── 09_ch8_ebb.py            # Chapter 8: Incidence-based ebb measure
+│   ├── 07b_ch6_table61.py       # Chapter 6: Table 6.1, clustered standard errors
+│   ├── 08_ch7_forecasting.py    # Chapter 7: Ten-year onset forecasts and hold-out test
+│   ├── 09_ch8_ebb.py            # Chapter 8: Change in demand between survey waves
+│   └── 10_ch9_robustness.py     # Chapter 9: Robustness and rival explanations
 ├── data/
 │   ├── raw/                     # Source data (large files tracked via Git LFS)
 │   │   ├── wvs_trend/           # WVS Integrated Trend File v4.1 (1981–2022)
@@ -88,17 +93,23 @@ python code/02_build_analytic_file.py
 python code/03_agp_alignment_prep.py
 # run each docs/mplus_alignment/*.inp in Mplus
 python code/04_agp_scores.py
+python code/04b_score_check.py
 python code/05_ch4_cross_national.py
 python code/06_ch5_mechanisms.py
+python code/06b_ch5_table51.py
+python code/06c_ch5_figures.py
 python code/07_ch6_hazard_models.py
+python code/07b_ch6_table61.py
 python code/08_ch7_forecasting.py
 python code/09_ch8_ebb.py
 python code/10_ch9_robustness.py
 ```
 
-### Online Appendix
+Corrections to earlier printings are listed in `docs/CORRECTIONS.md`.
 
-Chapter 9 refers to a consolidated robustness table in the online appendix. It is `results/tables/ch9_robustness_all.csv` (every specification, with AGP coefficient, standard error, p-value, and odds ratio), summarized by category in `results/tables/ch9_robustness_summary.csv`. Both are written by `code/10_ch9_robustness.py`.
+### Robustness table
+
+The full table behind Chapter 9 is `results/tables/ch9_robustness_all.csv` (every specification, with AGP coefficient, standard error, p-value, and odds ratio), summarized by category in `results/tables/ch9_robustness_summary.csv`. Both are written by `code/10_ch9_robustness.py`.
 
 ## License
 
@@ -109,10 +120,10 @@ Data: Subject to the respective data archive terms of use. See `docs/data_source
 ## Citation
 
 ```
-@book{molnar_forthcoming,
+@book{molnar_2026,
   author    = {Molnar, Darin R.},
   title     = {Demanding Strongmen: Values, Insecurity, and the Global Dynamics of Authoritarianism},
-  year      = {forthcoming},
+  year      = {2026},
   publisher = {Shoreline Publishing Group}
 }
 ```

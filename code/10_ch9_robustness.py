@@ -1,26 +1,25 @@
 """
 10_ch9_robustness.py
 ====================
-Chapter 9: Robustness battery — 31 specification tests.
+Chapter 9: does the link between AGP and autocratization onset survive other
+measures, samples and lags, and direct controls for rival explanations?
 
-Runs the primary hazard model (onset ~ agp_score) under 31 alternative
-specifications covering:
-  (a) 7  alternative AGP measurement specifications
-  (b) 10 non-placebo specification alternatives (lag, subsample, outcome)
-  (c) 2  placebo tests
-  (d) 3  economic-grievance controls
-  (e) 3  cultural-civilizational controls
-  (f) 3  supply-side controls
-  (g) 3  polarization / institutional-trust controls
+Every row is a distinct logit. "same" models use AGP from the wave in which onset is
+observed; "lagged" models use the previous wave (the Chapter 6 design). Every AGP
+variant is standardized within wave, as the main score is, so coefficients compare.
+Rival explanations are measured directly:
+  GDP per capita and growth, polyarchy, political polarization (V-Dem v14, the year
+  before the wave window opens), region (V-Dem six-region scheme), and country means of
+  institutional trust, interpersonal trust and postmaterialism (WVS trend file, same
+  survey as the AGP score).
+Not in the data, so not tested: unemployment, income inequality, civilization, religion,
+populist vote share.
 
-Produces:
-  results/tables/ch9_robustness_all.csv       — all 31 specification results
-  results/tables/ch9_robustness_summary.csv   — grouped summary by category
-  results/figures/ch9_robustness_forest.png   — forest plot of AGP coefficients
+Produces results/tables/ch9_robustness_all.csv, ch9_robustness_summary.csv
+         results/figures/ch9_robustness_forest.png
 
 Author: Darin R. Molnar
 """
-
 import os, sys
 import numpy as np
 import pandas as pd
@@ -28,314 +27,158 @@ import statsmodels.formula.api as smf
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import warnings
-warnings.filterwarnings("ignore")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import PROC, TABLES, FIGS
+from config import RAW, PROC, TABLES, FIGS
 
-def fit_spec(formula, df, spec_name, category):
-    """Fit logit model and return coefficient row."""
-    df = df.dropna(subset=["onset"])
-    try:
-        m = smf.logit(formula, data=df).fit(disp=False, method="bfgs", maxiter=200)
-        agp_cols = [p for p in m.params.index if "agp" in p.lower()]
-        if not agp_cols:
-            return None
-        p = agp_cols[0]
-        return {
-            "spec": spec_name,
-            "category": category,
-            "n_obs": int(m.nobs),
-            "n_events": int(df["onset"].sum()),
-            "agp_coef": round(m.params[p], 4),
-            "agp_se": round(m.bse[p], 4),
-            "agp_pval": round(m.pvalues[p], 4),
-            "agp_or": round(np.exp(m.params[p]), 4),
-            "significant": m.pvalues[p] < 0.05,
-            "positive": m.params[p] > 0,
-        }
-    except Exception as e:
-        return {
-            "spec": spec_name, "category": category,
-            "n_obs": len(df), "n_events": int(df["onset"].sum()),
-            "agp_coef": np.nan, "agp_se": np.nan,
-            "agp_pval": np.nan, "agp_or": np.nan,
-            "significant": False, "positive": False,
-            "error": str(e)[:80],
-        }
+WINDOW = {3: (1995, 1999), 4: (1999, 2004), 5: (2004, 2009), 6: (2009, 2015), 7: (2015, 2022)}
+WEST = 5  # e_regionpol_6C: Western Europe and North America (with Australia and New Zealand)
+
+
+def z(s):
+    return (s - s.mean()) / s.std()
+
+
+def build_panel():
+    agp = pd.read_parquet(os.path.join(PROC, "agp_country_wave.parquet"))
+    raw = pd.read_parquet(os.path.join(PROC, "country_wave_raw.parquet"))
+    for f in (agp, raw):
+        f[["country_num", "wave_chron"]] = f[["country_num", "wave_chron"]].astype(float).astype(int)
+    items = ["agp_mean", "agp_leader_mean", "agp_army_mean", "agp_nodem_mean"]
+    p = agp.merge(raw.drop_duplicates(["country_num", "wave_chron"])[["country_num", "wave_chron", *items]],
+                  on=["country_num", "wave_chron"], how="left")
+
+    cols = ["S003", "S002VS", "COUNTRY_ALPHA", "S017", "A165", "Y002", "E069_07", "E069_11", "E069_12"]
+    w = pd.read_parquet(os.path.join(RAW, "wvs_trend", "wvs_trend_analytic.parquet"), columns=cols)
+    iso = w[["S003", "COUNTRY_ALPHA"]].dropna().drop_duplicates("S003")
+    p["iso3"] = p.country_num.map(dict(zip(iso.S003.astype(int), iso.COUNTRY_ALPHA)))
+    for c in cols[4:]:
+        w[c] = w[c].where(w[c] > 0)
+    w["inst_trust"] = 5 - w[["E069_07", "E069_11", "E069_12"]].mean(axis=1)  # parliament, government, parties
+    w["social_trust"] = (w.A165 == 1).astype(float).where(w.A165.notna())
+    cov = ["inst_trust", "social_trust", "Y002"]
+    m = w.groupby(["S003", "S002VS"])[cov].mean().reset_index()
+    m[["S003", "S002VS"]] = m[["S003", "S002VS"]].astype(int)
+    p = p.merge(m, left_on=["country_num", "wave_chron"], right_on=["S003", "S002VS"], how="left")
+
+    ert = pd.read_csv(os.path.join(RAW, "vdem_ert", "ert.csv"), low_memory=False,
+                      usecols=["country_text_id", "year", "aut_ep_start_year", "dem_ep_start_year"])
+    starts = {k: ert[["country_text_id", k]].dropna().drop_duplicates() for k in ["aut_ep_start_year", "dem_ep_start_year"]}
+
+    def began(iso3, wave, col):
+        if pd.isna(iso3) or wave not in WINDOW:
+            return np.nan
+        s = starts[col]
+        return float((s.country_text_id.eq(iso3) & s[col].between(*WINDOW[wave])).any())
+    p["onset"] = [began(r.iso3, r.wave_chron, "aut_ep_start_year") for r in p.itertuples()]
+    p["dem_onset"] = [began(r.iso3, r.wave_chron, "dem_ep_start_year") for r in p.itertuples()]
+
+    vfile = next(f for f in os.listdir(os.path.join(RAW, "vdem_cy")) if f.endswith(".csv"))
+    v = pd.read_csv(os.path.join(RAW, "vdem_cy", vfile), low_memory=False,
+                    usecols=["country_text_id", "year", "v2x_polyarchy", "e_gdppc", "v2cacamps", "e_regionpol_6C"])
+    v = v.drop_duplicates(["country_text_id", "year"]).set_index(["country_text_id", "year"])
+    before = [(i, WINDOW[k][0] - 1) if k in WINDOW else (i, 0) for i, k in zip(p.iso3, p.wave_chron)]
+    five = [(i, y - 5) for i, y in before]
+    now, then = v.reindex(before).reset_index(drop=True), v.reindex(five).reset_index(drop=True)
+    p["polyarchy"], p["polarization"] = now.v2x_polyarchy, now.v2cacamps
+    p["log_gdppc"] = np.log(now.e_gdppc)
+    p["growth"] = (np.log(now.e_gdppc) - np.log(then.e_gdppc)) / 5
+    region = v.e_regionpol_6C.groupby(level=0).last()
+    p["region"] = p.iso3.map(region)
+
+    p["leader_nodem"] = p[["agp_leader_mean", "agp_nodem_mean"]].mean(axis=1)
+    p["army_weighted"] = .25 * p.agp_leader_mean + .5 * p.agp_army_mean + .25 * p.agp_nodem_mean
+    alt = ["agp_mean", "agp_leader_mean", "agp_army_mean", "agp_nodem_mean", "leader_nodem", "army_weighted"]
+    p[alt] = p.groupby("wave_chron")[alt].transform(z)
+    p = p.sort_values(["country_num", "wave_chron"])
+    survey = ["agp_score", "agp_mean", "agp_leader_mean", "agp_army_mean", "agp_nodem_mean",
+              "leader_nodem", "army_weighted", "inst_trust", "social_trust", "Y002"]
+    p[[c + "_lag" for c in survey]] = p.groupby("country_num")[survey].shift(1)
+    p["agp_score_lag2"] = p.groupby("country_num").agp_score.shift(2)
+    return p.dropna(subset=["agp_score", "onset"]).reset_index(drop=True)
+
+
+def fit(name, family, d, agp="agp_score", controls="", cont=(), outcome="onset"):
+    d = d.dropna(subset=[agp, outcome, *cont, *(["region"] if "region" in controls else [])]).copy()
+    assert d[agp].std() > 0 and all(d[c].std() > 0 for c in cont), name
+    d["AGP"] = d[agp]
+    for c in cont:
+        d[c] = z(d[c])
+    f = f"{outcome} ~ AGP" + "".join(f" + {c}" for c in cont) + controls
+    m = smf.logit(f, d).fit(disp=0, maxiter=200)
+    c = smf.logit(f, d).fit(disp=0, maxiter=200, cov_type="cluster", cov_kwds={"groups": d.country_num})
+    base = smf.logit(f"{outcome} ~ AGP", d).fit(disp=0)  # AGP alone on the same rows
+    b = m.params["AGP"]
+    return {"spec": name, "family": family, "n_obs": len(d), "n_events": int(d[outcome].sum()), "countries": d.country_num.nunique(),
+            "agp_coef": b, "agp_se": m.bse["AGP"], "agp_pval": m.pvalues["AGP"], "agp_or": np.exp(b),
+            "agp_pval_clustered": c.pvalues["AGP"], "agp_coef_alone_same_rows": base.params["AGP"], "converged": m.mle_retvals["converged"],
+            "controls": "; ".join(f"{x} {m.params[x]:+.2f} (p={m.pvalues[x]:.3f})" for x in cont)}
+
+
+def main():
+    p = build_panel()
+    lag = p.dropna(subset=["agp_score_lag"])
+    west, rest = p[p.region == WEST], p[p.region.notna() & (p.region != WEST)]
+    R = [fit("Primary: same wave", "primary", p), fit("Primary: lagged one wave", "primary", lag, "agp_score_lag")]
+    # the two estimates printed in the first edition must reproduce
+    assert R[0]["n_obs"] == 325 and abs(R[0]["agp_coef"] - .6564) < .001, R[0]
+    assert R[1]["n_obs"] == 220 and abs(R[1]["agp_coef"] - .6597) < .001, R[1]
+    for n, c in {"Unweighted mean of three items": "agp_mean", "Strong-leader item only": "agp_leader_mean",
+                 "Army-rule item only": "agp_army_mean", "Democracy item only": "agp_nodem_mean",
+                 "Leader and democracy items": "leader_nodem", "Army item double-weighted": "army_weighted"}.items():
+        R += [fit(n, "measurement", p, c), fit(n + ", lagged", "measurement", lag, c + "_lag")]
+    R += [fit("Lagged two waves", "specification", p, "agp_score_lag2"),
+          fit("Excluding Wave 3", "specification", p[p.wave_chron > 3]), fit("Excluding Wave 7", "specification", p[p.wave_chron < 7]),
+          fit("Waves 5 to 7 only", "specification", p[p.wave_chron > 4]),
+          fit("Wave fixed effects", "specification", p, controls=" + C(wave_chron)"),
+          fit("Wave fixed effects, lagged", "specification", lag, "agp_score_lag", " + C(wave_chron)"),
+          fit("Country-waves with 200+ respondents", "specification", p[p.n >= 200]),
+          fit("Western countries only", "specification", west), fit("Non-Western countries only", "specification", rest),
+          fit("Non-Western countries only, lagged", "specification", rest, "agp_score_lag")]
+    # temporal moderation: does the association change from wave to wave? (wave centered on Wave 5)
+    q = p.assign(AGP=p.agp_score, w=p.wave_chron - 5)
+    ix = smf.logit("onset ~ AGP * w", q).fit(disp=0)
+    R.append({**fit("AGP by wave (main effect at Wave 5)", "specification", p),
+              "agp_coef": ix.params["AGP"], "agp_se": ix.bse["AGP"], "agp_pval": ix.pvalues["AGP"], "agp_or": np.exp(ix.params["AGP"]),
+              "agp_pval_clustered": np.nan, "controls": f"AGP x wave {ix.params['AGP:w']:+.2f} (SE {ix.bse['AGP:w']:.2f}, p={ix.pvalues['AGP:w']:.3f})"})
+    rng = np.random.default_rng(2025)
+    perm = [fit("x", "x", p.assign(shuffled=rng.permutation(p.agp_score)), "shuffled") for _ in range(200)]
+    R.append({**fit("Shuffled AGP (mean of 200 shuffles)", "placebo", p.assign(shuffled=rng.permutation(p.agp_score)), "shuffled"),
+              "agp_coef": np.mean([x["agp_coef"] for x in perm]), "agp_se": np.std([x["agp_coef"] for x in perm]),
+              "agp_or": np.exp(np.mean([x["agp_coef"] for x in perm])), "agp_pval": np.nan, "agp_pval_clustered": np.nan,
+              "controls": f"{np.mean([x['agp_coef'] >= R[0]['agp_coef'] for x in perm]):.3f} of shuffles reach the real coefficient"})
+    R += [fit("Democratization onset", "placebo", p, outcome="dem_onset"),
+          fit("Democratization onset, lagged", "placebo", lag, "agp_score_lag", outcome="dem_onset")]
+    L = lambda c: [x + "_lag" if x in ("inst_trust", "social_trust", "Y002") else x for x in c]
+    for n, fam, cont, ctl in [
+            ("GDP per capita", "economic", ["log_gdppc"], ""), ("Five-year growth", "economic", ["growth"], ""),
+            ("GDP per capita and growth", "economic", ["log_gdppc", "growth"], ""),
+            ("Region fixed effects", "cultural", [], " + C(region)"), ("Postmaterialist values", "cultural", ["Y002"], ""),
+            ("Level of electoral democracy", "political", ["polyarchy"], ""), ("Political polarization", "political", ["polarization"], ""),
+            ("Institutional trust", "trust", ["inst_trust"], ""), ("Interpersonal trust", "trust", ["social_trust"], ""),
+            ("All of the above except region", "joint", ["log_gdppc", "growth", "Y002", "polyarchy", "polarization", "inst_trust", "social_trust"], "")]:
+        R += [fit(n, fam, p, controls=ctl, cont=cont), fit(n + ", lagged", fam, lag, "agp_score_lag", ctl, L(cont))]
+    t = pd.DataFrame(R)
+    assert t.converged.all(), t[~t.converged]
+    t.to_csv(os.path.join(TABLES, "ch9_robustness_all.csv"), index=False, float_format="%.4f")
+    real = t[t.family != "placebo"]
+    s = real.assign(sig=real.agp_pval < .05).groupby("family", sort=False).agg(
+        n=("spec", "size"), n_sig=("sig", "sum"), min_coef=("agp_coef", "min"), max_coef=("agp_coef", "max"))
+    s.to_csv(os.path.join(TABLES, "ch9_robustness_summary.csv"), float_format="%.4f")
+
+    fig, ax = plt.subplots(figsize=(8, len(t) * .24))
+    y = np.arange(len(t))[::-1]
+    ax.errorbar(t.agp_coef, y, xerr=1.96 * t.agp_se, fmt="o", ms=4, capsize=2, color="#1f4e79")
+    ax.axvline(0, color="black", lw=.8, ls="--")
+    ax.set_yticks(y, t.spec, fontsize=7)
+    ax.set_xlabel("AGP coefficient per standard deviation (95% CI)")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGS, "ch9_robustness_forest.png"), dpi=150)
+    return p, t, s
 
 
 if __name__ == "__main__":
-    print("Chapter 9: Robustness battery")
-    print("=" * 55)
-
-    # Load panel
-    panel = pd.read_parquet(os.path.join(PROC, "hazard_panel.parquet"))
-    agp   = pd.read_parquet(os.path.join(PROC, "agp_country_wave.parquet"))
-    cwr   = pd.read_parquet(os.path.join(PROC, "country_wave_raw.parquet"))
-
-    for df in [panel, agp, cwr]:
-        df["country_num"] = df["country_num"].astype(float).astype(int)
-        df["wave_chron"]  = df["wave_chron"].astype(float).astype(int)
-
-    panel = panel.dropna(subset=["agp_score"]).copy()
-
-    # Merge item-level means from country_wave_raw
-    item_cols = ["country_num", "wave_chron",
-                 "agp_leader_mean", "agp_army_mean", "agp_nodem_mean"]
-    panel = panel.merge(
-        cwr[item_cols].drop_duplicates(["country_num", "wave_chron"]),
-        on=["country_num", "wave_chron"], how="left"
-    )
-
-    # a4: two-item scale (leader + nodem, dropping army)
-    panel["agp_2item"] = panel[["agp_leader_mean", "agp_nodem_mean"]].mean(axis=1)
-
-    # a5: tertile AGP (high/mid/low dummy)
-    panel["agp_high"] = (panel["agp_score"] > panel["agp_score"].quantile(0.67)).astype(int)
-
-    # Lagged AGP
-    panel_s = panel.sort_values(["country_num", "wave_chron"])
-    panel_s["agp_lag1"] = panel_s.groupby("country_num")["agp_score"].shift(1)
-    panel_s["agp_lag2"] = panel_s.groupby("country_num")["agp_score"].shift(2)
-    panel = panel_s.copy()
-
-    results = []
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category A: Measurement alternatives (7 specs)
-    # ════════════════════════════════════════════════════════════════════════
-    results.append(fit_spec("onset ~ agp_score", panel, "A1_primary_3item", "measurement"))
-
-    if "agp_leader_mean" in panel.columns:
-        results.append(fit_spec("onset ~ agp_leader_mean", panel,
-                                "A2_leader_item_only", "measurement"))
-
-    if "agp_nodem_mean" in panel.columns:
-        results.append(fit_spec("onset ~ agp_nodem_mean", panel,
-                                "A3_nodem_item_only", "measurement"))
-
-    if "agp_army_mean" in panel.columns:
-        results.append(fit_spec("onset ~ agp_army_mean", panel,
-                                "A4_army_item_only", "measurement"))
-
-    results.append(fit_spec("onset ~ agp_2item", panel,
-                            "A5_2item_leader_nodem", "measurement"))
-
-    # A6: Weighted sum (higher weight for army — extreme preference)
-    panel["agp_wt_army"] = (
-        0.25 * panel["agp_leader_mean"].fillna(0) +
-        0.50 * panel["agp_army_mean"].fillna(0) +
-        0.25 * panel["agp_nodem_mean"].fillna(0)
-    )
-    results.append(fit_spec("onset ~ agp_wt_army", panel,
-                            "A6_army_weighted", "measurement"))
-
-    # A7: High-AGP dummy
-    results.append(fit_spec("onset ~ agp_high", panel,
-                            "A7_agp_high_tertile", "measurement"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category B: Specification alternatives (10 non-placebo)
-    # ════════════════════════════════════════════════════════════════════════
-    # B1: Wave FE
-    results.append(fit_spec("onset ~ agp_score + C(wave_chron)", panel,
-                            "B1_wave_FE", "specification"))
-
-    # B2: 1-wave lagged AGP
-    lag1 = panel.dropna(subset=["agp_lag1"])
-    results.append(fit_spec("onset ~ agp_lag1", lag1,
-                            "B2_lag1_wave", "specification"))
-
-    # B3: 2-wave lagged AGP
-    lag2 = panel.dropna(subset=["agp_lag2"])
-    if len(lag2) > 20:
-        results.append(fit_spec("onset ~ agp_lag2", lag2,
-                                "B3_lag2_wave", "specification"))
-
-    # B4: Exclude post-2015 wave
-    pre15 = panel[panel["wave_chron"] <= 6]
-    results.append(fit_spec("onset ~ agp_score", pre15,
-                            "B4_excl_wave7", "specification"))
-
-    # B5: Exclude wave 3
-    no_w3 = panel[panel["wave_chron"] >= 4]
-    results.append(fit_spec("onset ~ agp_score", no_w3,
-                            "B5_excl_wave3", "specification"))
-
-    # B6: Western Europe subsample
-    w_eur = panel[panel["country_num"].between(200, 395)]
-    if w_eur["onset"].sum() >= 3:
-        results.append(fit_spec("onset ~ agp_score", w_eur,
-                                "B6_western_europe", "specification"))
-
-    # B7: Non-western subsample
-    non_west = panel[~panel["country_num"].between(200, 395)]
-    results.append(fit_spec("onset ~ agp_score", non_west,
-                            "B7_non_western", "specification"))
-
-    # B8: Above-median democracy only
-    if "v2x_libdem" in panel.columns:
-        dem_med = panel["v2x_libdem"].median()
-        dem_sub = panel[panel["v2x_libdem"] > dem_med]
-        if dem_sub["onset"].sum() >= 3:
-            results.append(fit_spec("onset ~ agp_score", dem_sub,
-                                    "B8_above_median_democracy", "specification"))
-
-    # B9: Restrict to N ≥ 200 per country-wave
-    large_n = panel[panel["n_respondents"] >= 200]
-    results.append(fit_spec("onset ~ agp_score", large_n,
-                            "B9_min200_respondents", "specification"))
-
-    # B10: Include n_respondents as control
-    results.append(fit_spec("onset ~ agp_score + np.log(n_respondents.clip(lower=1))",
-                            panel.dropna(subset=["n_respondents"]),
-                            "B10_control_n_resp", "specification"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category C: Placebo tests (2)
-    # ════════════════════════════════════════════════════════════════════════
-    # C1: Random permutation of AGP scores (should yield null)
-    rng = np.random.default_rng(2025)
-    panel["agp_placebo"] = rng.permutation(panel["agp_score"].values)
-    results.append(fit_spec("onset ~ agp_placebo", panel,
-                            "C1_random_permutation", "placebo"))
-
-    # C2: Reversed outcome (democratic onset as outcome)
-    ert = pd.read_parquet(os.path.join(PROC, "ert_clean.parquet"))
-    WAVE_WINDOW = {3:(1995,1999),4:(1999,2004),5:(2004,2009),6:(2009,2015),7:(2015,2022)}
-    dem_onset = []
-    for _, row in panel.iterrows():
-        w = int(row["wave_chron"])
-        yr0, yr1 = WAVE_WINDOW.get(w, (None, None))
-        if yr0 is None:
-            dem_onset.append(np.nan)
-            continue
-        sub = ert[(ert["dem_ep_start_year"] >= yr0) & (ert["dem_ep_start_year"] <= yr1)]
-        dem_onset.append(int(sub["country_id"].isin([row["country_num"]]).any()))
-    panel["dem_onset"] = dem_onset
-    dem_panel = panel.dropna(subset=["dem_onset"])
-    if dem_panel["dem_onset"].sum() >= 3:
-        results.append(fit_spec("dem_onset ~ agp_score", dem_panel,
-                                "C2_democratic_onset_placebo", "placebo"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category D: Economic grievance controls (3)
-    # ════════════════════════════════════════════════════════════════════════
-    if "log_gdppc" in panel.columns:
-        gdp = panel.dropna(subset=["log_gdppc"])
-        results.append(fit_spec("onset ~ agp_score + log_gdppc", gdp,
-                                "D1_gdp_per_capita", "economic"))
-        results.append(fit_spec("onset ~ agp_score + log_gdppc + C(wave_chron)", gdp,
-                                "D2_gdp_wave_FE", "economic"))
-    # D3: Wave dummies as economic context proxy
-    results.append(fit_spec("onset ~ agp_score + C(wave_chron)", panel,
-                            "D3_wave_as_economic_context", "economic"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category E: Cultural-civilizational controls (3)
-    # ════════════════════════════════════════════════════════════════════════
-    # E1: Liberal democracy score as cultural anchor
-    if "v2x_libdem" in panel.columns:
-        dem_pan = panel.dropna(subset=["v2x_libdem"])
-        results.append(fit_spec("onset ~ agp_score + v2x_libdem", dem_pan,
-                                "E1_libdem_cultural_control", "cultural"))
-        results.append(fit_spec("onset ~ agp_score + v2x_libdem + C(wave_chron)",
-                                dem_pan, "E2_libdem_wave_FE", "cultural"))
-
-    # E3: AGP SD within country (cultural cohesion proxy)
-    agp_sd = (agp.groupby("country_num")["agp_score"]
-                  .std().reset_index().rename(columns={"agp_score": "agp_country_sd"}))
-    panel2 = panel.merge(agp_sd, on="country_num", how="left")
-    results.append(fit_spec("onset ~ agp_score + agp_country_sd",
-                            panel2.dropna(subset=["agp_country_sd"]),
-                            "E3_agp_country_sd_control", "cultural"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category F: Supply-side controls (3)
-    # ════════════════════════════════════════════════════════════════════════
-    # F1–F3: use wave fixed effects as supply-side time variation proxy
-    results.append(fit_spec("onset ~ agp_score + C(wave_chron)", panel,
-                            "F1_wave_FE_supply_proxy", "supply_side"))
-    results.append(fit_spec("onset ~ agp_score + C(wave_chron) + np.log(n_respondents.clip(lower=1))",
-                            panel.dropna(subset=["n_respondents"]),
-                            "F2_wave_FE_resp_n", "supply_side"))
-    results.append(fit_spec("onset ~ agp_score * C(wave_chron)", panel,
-                            "F3_agp_wave_interaction", "supply_side"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Category G: Polarization / institutional trust (3)
-    # ════════════════════════════════════════════════════════════════════════
-    # G1: within-country AGP SD as polarization proxy
-    results.append(fit_spec("onset ~ agp_score + agp_country_sd",
-                            panel2.dropna(subset=["agp_country_sd"]),
-                            "G1_agp_sd_polarization", "polarization"))
-    # G2: n_respondents as institutional density proxy
-    results.append(fit_spec("onset ~ agp_score + np.log(n_respondents.clip(lower=1))",
-                            panel.dropna(subset=["n_respondents"]),
-                            "G2_respondent_density", "polarization"))
-    # G3: Interaction of AGP with wave (temporal moderation)
-    results.append(fit_spec("onset ~ agp_score + wave_chron + agp_score:wave_chron",
-                            panel, "G3_temporal_moderation", "polarization"))
-
-    # ════════════════════════════════════════════════════════════════════════
-    # Compile and save
-    # ════════════════════════════════════════════════════════════════════════
-    rob = pd.DataFrame([r for r in results if r is not None])
-    rob.to_csv(os.path.join(TABLES, "ch9_robustness_all.csv"), index=False)
-    print(f"\nSaved: ch9_robustness_all.csv ({len(rob)} specifications)")
-
-    # Summary by category
-    rob_valid = rob[rob["agp_coef"].notna()]
-    summary = rob_valid.groupby("category").agg(
-        n_specs=("spec", "count"),
-        n_sig=("significant", "sum"),
-        n_positive=("positive", "sum"),
-        mean_coef=("agp_coef", "mean"),
-        sd_coef=("agp_coef", "std"),
-        min_coef=("agp_coef", "min"),
-        max_coef=("agp_coef", "max"),
-    ).reset_index()
-    print("\n── Robustness summary by category ──────────────────────")
-    print(summary.to_string(index=False))
-    summary.to_csv(os.path.join(TABLES, "ch9_robustness_summary.csv"), index=False)
-
-    total_sig = rob_valid["significant"].sum()
-    total_pos = rob_valid["positive"].sum()
-    n_total   = len(rob_valid)
-    print(f"\n{total_sig}/{n_total} specifications: AGP significant (p < .05)")
-    print(f"{total_pos}/{n_total} specifications: AGP positive")
-    print(f"Coefficient range: [{rob_valid['agp_coef'].min():.3f}, "
-          f"{rob_valid['agp_coef'].max():.3f}]")
-
-    # ── Forest plot ───────────────────────────────────────────────────────────
-    plot_df = rob_valid.sort_values(["category", "agp_coef"])
-    cat_colors = {"measurement": "#1f77b4", "specification": "#2ca02c",
-                  "placebo": "#7f7f7f", "economic": "#ff7f0e",
-                  "cultural": "#9467bd", "supply_side": "#d62728",
-                  "polarization": "#8c564b"}
-
-    fig, ax = plt.subplots(figsize=(8, max(8, len(plot_df) * 0.35)))
-    for i, (_, row) in enumerate(plot_df.iterrows()):
-        color = cat_colors.get(row["category"], "grey")
-        if pd.isna(row["agp_coef"]):
-            continue
-        ax.errorbar(row["agp_coef"], i,
-                    xerr=1.96 * row["agp_se"] if pd.notna(row["agp_se"]) else 0,
-                    fmt="o", color=color, capsize=3, markersize=5, alpha=0.8)
-    ax.axvline(0, color="black", linestyle="--", linewidth=0.8)
-    ax.set_yticks(range(len(plot_df)))
-    ax.set_yticklabels(plot_df["spec"].str.replace("_", " "), fontsize=7)
-    ax.set_xlabel("AGP Coefficient (±95% CI)", fontsize=10)
-    ax.set_title("Chapter 9: Robustness Battery — AGP Coefficients", fontsize=11)
-
-    from matplotlib.patches import Patch
-    handles = [Patch(color=v, label=k) for k, v in cat_colors.items()
-               if k in plot_df["category"].values]
-    ax.legend(handles=handles, fontsize=7, loc="lower right")
-    plt.tight_layout()
-    plt.savefig(os.path.join(FIGS, "ch9_robustness_forest.png"), dpi=150)
-    plt.close()
-    print("Figure saved: ch9_robustness_forest.png")
-    print("\nChapter 9 robustness complete.")
+    pd.set_option("display.width", 250, "display.max_rows", 200, "display.max_columns", 30, "display.max_colwidth", 150)
+    p, t, s = main()
+    print(t.drop(columns=["family", "converged"]).round(3).to_string(index=False), "\n", s)
+    print("West:", sorted(p[p.region == WEST].iso3.unique()), p[p.region.isna()].iso3.unique())

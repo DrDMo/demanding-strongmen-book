@@ -1,0 +1,4 @@
+model,train_n,train_onsets,test_n,test_onsets,auc,auc_lo95,auc_hi95,mean_predicted,observed_rate,brier,brier_base_rate
+AGP,139,19,74,18,0.7143,0.5464,0.8621,0.1283,0.2432,0.1810,0.1954
+Democracy and income,139,19,74,18,0.6726,0.5220,0.8103,0.0842,0.2432,0.2020,0.1954
+"Democracy, income and AGP",139,19,74,18,0.7103,0.5552,0.8531,0.0830,0.2432,0.1885,0.1954

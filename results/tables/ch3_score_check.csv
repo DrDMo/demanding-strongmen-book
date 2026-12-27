@@ -1,0 +1,6 @@
+wave,agp_leader,agp_army,agp_nodem,corr_published_with_equal_weighted,corr_published_with_factor,corr_published_with_raw
+3,0.635,0.557,0.336,1.0,0.989,0.999
+4,0.662,0.503,0.336,1.0,0.986,0.999
+5,0.752,0.427,0.242,0.999,0.957,0.997
+6,0.632,0.463,0.2,1.0,0.963,0.998
+7,0.573,0.696,0.228,1.0,0.979,0.998

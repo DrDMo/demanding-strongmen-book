@@ -1,3 +1,109 @@
+# Corrections, 27 December 2026
+
+These replace the September results for Chapters 5, 7 and 9, withdraw Chapter 8's
+scenario results, and correct how Chapters 3 and 6 describe the score and its errors. The scripts named
+here produce every number in the revised chapters.
+
+## Table 5.1 (`06b_ch5_table51.py`)
+
+The 2026 printing did not use the measures the book described, and it was run
+without the survey weights Chapter 3 says were applied.
+
+| | 2026 printing | Now |
+|---|---|---|
+| Emancipative values | postmaterialism index (Y002) | Welzel's index (RESEMAVAL) |
+| Economic insecurity | reversed income (Q288) | dissatisfaction with household finances (Q50) |
+| Institutional trust | seven institutions, including churches, army and police | government, parties, parliament (Q71-Q73) |
+| Weights | none | WVS design weight |
+| Controls | sex, age, education | plus income and urban residence |
+
+Chapter 3 had also mislabelled questions: Q46 is happiness and Q47 is health,
+not household income. No Wave 7 item matches the income-security and
+income-adequacy items the text described, so Q50 is used alone.
+
+| predictor (Model 1, N = 80,307, 64 countries) | printed | now | SE |
+|---|---|---|---|
+| emancipative values | -0.030 | -0.083 | 0.013 |
+| education | -0.083 | -0.074 | 0.007 |
+| age | -0.068 | -0.072 | 0.013 |
+| male | -0.026 | -0.045 | 0.010 |
+| institutional trust | +0.035 | +0.027 | 0.007 |
+| economic insecurity | -0.006 | +0.004 (p = .34) | 0.004 |
+
+**The insecurity result depends on the measure.** Going without a cash income
+(Q54, +0.041), worry about losing a job (Q142, +0.027), and an index of going
+without food, medicine or cash (+0.061) are all positive with p < .001. They
+were run after the main result was known and are exploratory. All are in
+`ch5_wave7_sensitivity.csv`.
+
+`06b` also reproduces the 2026 printing's Model 1, as a check on the diagnosis.
+Figures 5.1, 5.2 and 5.4 come from `06c_ch5_figures.py`.
+
+## Chapter 7 (`08_ch7_forecasting.py`)
+
+- Forecasts now use the lagged one-predictor hazard model (n = 220).
+- The Elevated Insecurity and Institutional Erosion scenarios are withdrawn: no
+  code produced them, and the hazard model has no insecurity term. Table 7.2 now
+  shows demand half a standard deviation higher and lower.
+- A hold-out test on Wave 7 is new: AUC 0.71 for AGP alone, 0.67 for democracy
+  and income. The model predicted fewer onsets than occurred (13% vs. 24%).
+
+## Chapter 9 (`10_ch9_robustness.py`)
+
+- The chapter claimed controls for income, growth, polarization and trust that
+  had not been run. They now have been, and the AGP coefficient survives them.
+- The count is 45 distinct models (44 positive, 42 significant), not 31 tests
+  that included repeats.
+- **The "Western Europe" subsample was wrong.** It was selected by country codes
+  200-395, which include Ethiopia, India, Iraq, Haiti and Iran. Correctly
+  defined, it has 60 country-waves and 3 onsets, too few to test anything
+  (-1.32, SE 1.33).
+- Alternative AGP measures are standardized within wave. Their larger printed
+  coefficients were an effect of scale.
+- One placebo fails and is reported as failing: AGP also predicts
+  democratization onset (0.39, p = .04; lagged 0.53, p = .03). The earlier code
+  matched that outcome on the wrong country identifier.
+- Withdrawn because nothing supports them: tests of inequality, unemployment,
+  religion and Huntington's blocs, the populist vote-share correlation, and the
+  instrumental-variable estimates.
+
+## Chapter 3: what the score is (`04b_score_check.py`)
+
+The book described an alignment-based factor score. The factor model returned no
+usable loadings in any wave, so `04_agp_scores.py` used its fallback: the three
+items, standardized over the wave's respondents and averaged with equal weights,
+then standardized across the wave's countries. Two consequences are now stated in
+the book:
+
+- The score is relative. Average demand is zero in every wave, so a falling score
+  means falling *relative to the other countries surveyed*.
+- Wave 5 is unweighted, because 92 of its respondents have a survey weight of zero.
+
+Chapter 6's result does not depend on either. The coefficient on the same-wave
+score is 0.656 as published, 0.660 with Wave 5 weighted, 0.633 with one-factor
+loadings, and 0.665 with the plain 1-4 item mean (`ch3_score_check_hazard.csv`).
+
+## Table 6.1 (`07b_ch6_table61.py`)
+
+The note said standard errors were clustered by country; the printed ones were not.
+The coefficients are unchanged. AGP stays significant in all four models. The year
+trend does not (M3: 0.068, SE 0.037, p = .065; M4: 0.070, SE 0.038, p = .064).
+
+## Chapter 8 (`09_ch8_ebb.py`)
+
+- **Withdrawn:** the ebb probabilities (0.58, 0.14, 0.07) and the Recovery
+  Scenario. No code produced them, and they rested on the withdrawn Chapter 7
+  scenarios.
+- The chapter's incidence definition of an ebb cannot be applied with a score whose
+  mean is zero in every wave. **H6 is now reported as not tested.**
+- Table 8.1 now shows change between surveys on both scales, over 232 comparisons
+  of the same country. On the relative score 40 percent fell and 30 percent rose; on
+  the original answers 41 percent rose and 23 percent fell.
+- `ch8_ebb_countries.csv`, `ch8_ebb_correlates.csv` and `ch8_ebb_trajectories.png`
+  came from the earlier definition and are removed. They remain in the git history.
+
+---
+
 # Corrections, 3 September 2026
 
 Two bugs in this pipeline produced results that reached the first printing of

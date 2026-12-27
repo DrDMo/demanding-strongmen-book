@@ -1,0 +1,9 @@
+region,countries,baseline,lo80,hi80,country_min,country_max,lower_demand,higher_demand
+Eastern Europe,13,0.2314,0.1793,0.2954,0.1267,0.4428,0.1754,0.2993
+Latin America & Caribbean,10,0.2921,0.2400,0.3522,0.1337,0.4092,0.2245,0.3709
+Middle East & North Africa,8,0.3156,0.2635,0.3753,0.1750,0.5968,0.2453,0.3988
+Sub-Saharan Africa,7,0.2785,0.2273,0.3398,0.0993,0.5892,0.2139,0.3563
+Western Europe & North America,13,0.1440,0.0952,0.2194,0.1028,0.2394,0.1075,0.1916
+East Asia & Pacific,10,0.3351,0.2812,0.3953,0.1117,0.6069,0.2614,0.4213
+South & Central Asia,6,0.4086,0.3437,0.4791,0.2224,0.5478,0.3250,0.5020
+All countries,67,0.2566,0.2054,0.3179,0.0993,0.6069,0.1956,0.3290

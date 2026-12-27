@@ -1,32 +1,49 @@
-spec,category,n_obs,n_events,agp_coef,agp_se,agp_pval,agp_or,significant,positive
-A1_primary,measurement,325,48,0.6564,0.1764,0.0002,1.9279,True,True
-A2_leader,measurement,325,48,1.4376,0.3732,0.0001,4.2107,True,True
-A3_nodem,measurement,325,48,1.207,0.6789,0.0754,3.3434,False,True
-A4_army,measurement,325,48,1.4739,0.3381,0.0,4.3662,True,True
-A5_2item,measurement,325,48,2.1508,0.589,0.0003,8.5917,True,True
-A6_army_wt,measurement,325,48,2.4473,0.5271,0.0,11.5572,True,True
-A7_tertile,measurement,325,48,1.4654,0.3269,0.0,4.3292,True,True
-B1_wave_FE,specification,325,48,0.6954,0.1832,0.0001,2.0046,True,True
-B2_lag1,specification,220,38,0.6597,0.1984,0.0009,1.9341,True,True
-B3_lag2,specification,136,28,0.6354,0.2326,0.0063,1.8877,True,True
-B4_excl_w3,specification,273,44,0.5967,0.1851,0.0013,1.8161,True,True
-B5_excl_w7,specification,239,27,0.6235,0.2238,0.0053,1.8655,True,True
-B6_w_europe,specification,70,10,0.2548,0.3268,0.4356,1.2902,False,True
-B7_non_west,specification,255,38,0.8377,0.2188,0.0001,2.311,True,True
-B8_min200n,specification,324,48,0.6532,0.1766,0.0002,1.9216,True,True
-B9_ctrl_n,specification,325,48,0.6371,0.1769,0.0003,1.8911,True,True
-B10_wave_ix,specification,325,48,1.1235,0.7948,0.1575,3.0757,False,True
-C1_rand_perm,placebo,325,48,-0.0811,0.1609,0.6142,0.9221,False,False
-C2_dem_onset,placebo,325,48,0.3908,0.1878,0.0374,1.4781,True,True
-D1_wave_econ,economic,325,48,0.6954,0.1832,0.0001,2.0046,True,True
-D2_agp_sd,economic,304,44,0.6887,0.186,0.0002,1.9911,True,True
-D3_subsamp,economic,325,48,0.6564,0.1764,0.0002,1.9279,True,True
-E1_cult_wave,cultural,325,48,0.6954,0.1832,0.0001,2.0046,True,True
-E2_agp_sd,cultural,304,44,0.6887,0.186,0.0002,1.9911,True,True
-E3_post2004,cultural,214,39,0.6487,0.2062,0.0017,1.913,True,True
-F1_wave_sup,supply_side,325,48,0.6954,0.1832,0.0001,2.0046,True,True
-F2_agp_wave,supply_side,325,48,1.1235,0.7948,0.1575,3.0757,False,True
-F3_lag_wFE,supply_side,220,38,0.709,0.2043,0.0005,2.0319,True,True
-G1_sd_polar,polarization,304,44,0.6887,0.186,0.0002,1.9911,True,True
-G2_n_trust,polarization,325,48,0.6371,0.1769,0.0003,1.8911,True,True
-G3_temporal,polarization,325,48,1.1235,0.7948,0.1575,3.0757,False,True
+spec,family,n_obs,n_events,countries,agp_coef,agp_se,agp_pval,agp_or,agp_pval_clustered,agp_coef_alone_same_rows,converged,controls
+Primary: same wave,primary,325,48,105,0.6564,0.1764,0.0002,1.9278,0.0003,0.6564,True,
+Primary: lagged one wave,primary,220,38,84,0.6597,0.1984,0.0009,1.9341,0.0033,0.6597,True,
+Unweighted mean of three items,measurement,325,48,105,0.6733,0.1768,0.0001,1.9606,0.0002,0.6733,True,
+"Unweighted mean of three items, lagged",measurement,220,38,84,0.6624,0.1982,0.0008,1.9394,0.0029,0.6624,True,
+Strong-leader item only,measurement,325,48,105,0.5193,0.1665,0.0018,1.6808,0.0018,0.5193,True,
+"Strong-leader item only, lagged",measurement,220,38,84,0.6197,0.1917,0.0012,1.8583,0.0035,0.6197,True,
+Army-rule item only,measurement,325,48,105,0.5622,0.1493,0.0002,1.7545,0.0002,0.5622,True,
+"Army-rule item only, lagged",measurement,220,38,84,0.4060,0.1655,0.0141,1.5008,0.0110,0.4060,True,
+Democracy item only,measurement,325,48,105,0.2655,0.1562,0.0892,1.3040,0.1194,0.2655,True,
+"Democracy item only, lagged",measurement,220,38,84,0.2635,0.1795,0.1422,1.3014,0.1665,0.2635,True,
+Leader and democracy items,measurement,325,48,105,0.5074,0.1704,0.0029,1.6610,0.0074,0.5074,True,
+"Leader and democracy items, lagged",measurement,220,38,84,0.6078,0.1968,0.0020,1.8364,0.0107,0.6078,True,
+Army item double-weighted,measurement,325,48,105,0.6705,0.1695,0.0001,1.9552,0.0001,0.6705,True,
+"Army item double-weighted, lagged",measurement,220,38,84,0.5948,0.1866,0.0014,1.8127,0.0022,0.5948,True,
+Lagged two waves,specification,136,28,71,0.6353,0.2326,0.0063,1.8876,0.0082,0.6353,True,
+Excluding Wave 3,specification,273,44,103,0.5967,0.1851,0.0013,1.8161,0.0019,0.5967,True,
+Excluding Wave 7,specification,239,27,97,0.6235,0.2238,0.0053,1.8655,0.0054,0.6235,True,
+Waves 5 to 7 only,specification,214,39,101,0.6487,0.2062,0.0017,1.9130,0.0032,0.6487,True,
+Wave fixed effects,specification,325,48,105,0.6955,0.1832,0.0001,2.0047,0.0003,0.6564,True,
+"Wave fixed effects, lagged",specification,220,38,84,0.7089,0.2043,0.0005,2.0318,0.0024,0.6597,True,
+Country-waves with 200+ respondents,specification,324,48,105,0.6532,0.1766,0.0002,1.9216,0.0003,0.6532,True,
+Western countries only,specification,60,3,16,-1.3221,1.3280,0.3195,0.2666,0.1989,-1.3221,True,
+Non-Western countries only,specification,256,45,85,0.5954,0.2084,0.0043,1.8138,0.0041,0.5954,True,
+"Non-Western countries only, lagged",specification,171,35,65,0.6596,0.2393,0.0058,1.9340,0.0120,0.6596,True,
+AGP by wave (main effect at Wave 5),specification,325,48,105,0.7419,0.2050,0.0003,2.0998,,0.6564,True,"AGP x wave -0.08 (SE 0.14, p=0.574)"
+Shuffled AGP (mean of 200 shuffles),placebo,325,48,105,0.0117,0.1638,,1.0117,,0.1422,True,0.000 of shuffles reach the real coefficient
+Democratization onset,placebo,325,36,105,0.3908,0.1878,0.0374,1.4781,0.0535,0.3908,True,
+"Democratization onset, lagged",placebo,220,22,84,0.5300,0.2408,0.0277,1.6990,0.0064,0.5300,True,
+GDP per capita,economic,311,47,99,0.5523,0.1879,0.0033,1.7373,0.0032,0.6428,True,log_gdppc -0.25 (p=0.165)
+"GDP per capita, lagged",economic,213,37,80,0.4892,0.2107,0.0202,1.6310,0.0361,0.6524,True,log_gdppc -0.45 (p=0.033)
+Five-year growth,economic,297,45,99,0.6122,0.1813,0.0007,1.8445,0.0013,0.6125,True,growth +0.15 (p=0.336)
+"Five-year growth, lagged",economic,212,37,80,0.6463,0.2015,0.0013,1.9085,0.0052,0.6474,True,growth +0.04 (p=0.833)
+GDP per capita and growth,economic,297,45,99,0.5140,0.1911,0.0072,1.6720,0.0073,0.6125,True,log_gdppc -0.27 (p=0.144); growth +0.16 (p=0.322)
+"GDP per capita and growth, lagged",economic,212,37,80,0.4778,0.2117,0.0240,1.6125,0.0430,0.6474,True,log_gdppc -0.45 (p=0.030); growth +0.03 (p=0.869)
+Region fixed effects,cultural,316,48,101,0.4739,0.2053,0.0210,1.6063,0.0137,0.6323,True,
+"Region fixed effects, lagged",cultural,215,38,81,0.5148,0.2354,0.0287,1.6733,0.0288,0.6378,True,
+Postmaterialist values,cultural,263,42,103,0.5533,0.1994,0.0055,1.7390,0.0104,0.6481,True,Y002 -0.45 (p=0.028)
+"Postmaterialist values, lagged",cultural,182,36,82,0.7874,0.2225,0.0004,2.1977,0.0009,0.7911,True,Y002_lag -0.01 (p=0.957)
+Level of electoral democracy,political,315,48,101,0.7280,0.1945,0.0002,2.0710,0.0003,0.6289,True,polyarchy +0.24 (p=0.210)
+"Level of electoral democracy, lagged",political,215,38,81,0.7519,0.2212,0.0007,2.1210,0.0020,0.6378,True,polyarchy +0.27 (p=0.217)
+Political polarization,political,315,48,101,0.5839,0.1845,0.0015,1.7930,0.0038,0.6289,True,polarization +0.43 (p=0.014)
+"Political polarization, lagged",political,215,38,81,0.5804,0.2079,0.0052,1.7867,0.0204,0.6378,True,polarization +0.56 (p=0.006)
+Institutional trust,trust,264,42,104,0.6888,0.1978,0.0005,1.9913,0.0015,0.6356,True,inst_trust -0.45 (p=0.018)
+"Institutional trust, lagged",trust,182,36,82,0.8072,0.2153,0.0002,2.2417,0.0009,0.7870,True,inst_trust_lag -0.27 (p=0.197)
+Interpersonal trust,trust,265,42,105,0.5802,0.1971,0.0032,1.7865,0.0060,0.6386,True,social_trust -0.32 (p=0.123)
+"Interpersonal trust, lagged",trust,182,36,82,0.7399,0.2190,0.0007,2.0957,0.0021,0.7879,True,social_trust_lag -0.29 (p=0.205)
+All of the above except region,joint,235,39,92,0.5671,0.2271,0.0125,1.7631,0.0169,0.5942,True,log_gdppc -0.53 (p=0.051); growth +0.22 (p=0.222); Y002 -0.63 (p=0.013); polyarchy +0.76 (p=0.008); polarization +0.34 (p=0.167); inst_trust -0.41 (p=0.099); social_trust -0.15 (p=0.600)
+"All of the above except region, lagged",joint,175,35,79,0.8131,0.2509,0.0012,2.2550,0.0012,0.7822,True,log_gdppc -0.65 (p=0.037); growth +0.19 (p=0.392); Y002_lag -0.07 (p=0.809); polyarchy +1.00 (p=0.005); polarization +0.80 (p=0.004); inst_trust_lag +0.00 (p=0.992); social_trust_lag -0.19 (p=0.525)

@@ -1,0 +1,9 @@
+score,timing,n,onsets,coef,se,p
+published (equal item weights),same wave,325,48,0.6564,0.1823,0.0003
+published (equal item weights),previous wave,220,38,0.6597,0.2247,0.0033
+"same, Wave 5 survey-weighted",same wave,325,48,0.6597,0.1833,0.0003
+"same, Wave 5 survey-weighted",previous wave,220,38,0.6521,0.2236,0.0035
+one-factor loadings,same wave,325,48,0.6326,0.1736,0.0003
+one-factor loadings,previous wave,220,38,0.6668,0.2169,0.0021
+1-4 item mean,same wave,325,48,0.6647,0.1827,0.0003
+1-4 item mean,previous wave,220,38,0.6640,0.2221,0.0028
