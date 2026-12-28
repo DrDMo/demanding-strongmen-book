@@ -313,7 +313,7 @@ if __name__ == "__main__":
         convert_wvs_trend()
     else:
         print(f"WVS Trend file not found: {WVS_SAV}")
-        print("Download from: https://www.worldvaluessurvey.org/WVSDocumentationWVL.jsp")
+        print("Download from: https://www.worldvaluessurvey.org/WVSEVStrend.jsp")
 
     if os.path.exists(EVS_SAV):
         convert_evs_trend()

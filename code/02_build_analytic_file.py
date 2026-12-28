@@ -10,7 +10,7 @@ Build the integrated analytic dataset by merging:
 Output files (written to data/processed/):
   ivs_individual.parquet   — merged individual-level WVS + EVS respondents,
                              with standardized identifiers and recoded AGP items
-  country_wave.parquet     — country × wave aggregates: mean AGP, N, coverage flags
+  country_wave_raw.parquet — country × wave aggregates: mean AGP, N, coverage flags
   country_year_ert.parquet — country-year panel with ERT outcomes and V-Dem controls
 
 Design decisions:
@@ -234,8 +234,8 @@ if __name__ == "__main__":
     print(f"\nSaved: data/processed/ivs_individual.parquet ({len(ivs):,} rows)")
 
     cw = build_country_wave(ivs)
-    cw.to_parquet(os.path.join(PROC, "country_wave.parquet"), index=False, compression="snappy")
-    print(f"Saved: data/processed/country_wave.parquet ({len(cw):,} rows)")
+    cw.to_parquet(os.path.join(PROC, "country_wave_raw.parquet"), index=False, compression="snappy")
+    print(f"Saved: data/processed/country_wave_raw.parquet ({len(cw):,} rows)")
 
     print("\nLoading ERT and V-Dem country-year data...")
     ert = load_ert()

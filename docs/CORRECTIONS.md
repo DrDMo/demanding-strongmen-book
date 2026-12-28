@@ -89,6 +89,13 @@ The note said standard errors were clustered by country; the printed ones were n
 The coefficients are unchanged. AGP stays significant in all four models. The year
 trend does not (M3: 0.068, SE 0.037, p = .065; M4: 0.070, SE 0.038, p = .064).
 
+## Table 4.1 (`05b_ch4_table41.py`)
+
+The printed table is right. The archive's copy averaged each item over everyone
+who answered that item; it now uses respondents who answered all three, as the
+book does, and matches the table in every cell. `ch5_wave7_mechanisms.csv`, an
+early model the book does not report, is removed.
+
 ## Chapter 8 (`09_ch8_ebb.py`)
 
 - **Withdrawn:** the ebb probabilities (0.58, 0.14, 0.07) and the Recovery

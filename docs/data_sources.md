@@ -1,118 +1,57 @@
-# Data Sources and Download Instructions
+# Where to get the data
 
-All raw data files must be obtained from the original archives. Registration
-may be required for some sources.
+This archive holds code and results only. The survey and democracy data belong
+to the archives that publish them and are not redistributed here. All are free
+for research use; some ask you to register or accept terms of use first.
 
----
+These are the files used for all three volumes of the series.
 
-## 1. WVS Integrated Trend File v4.1 (1981–2022)
+| Data | Version | Download page | Permanent link | Used in |
+|---|---|---|---|---|
+| World Values Survey trend file, 1981–2022 | 4.1 | [worldvaluessurvey.org](https://www.worldvaluessurvey.org/WVSEVStrend.jsp) | [10.14281/18241.27](https://doi.org/10.14281/18241.27) | Volumes 1, 2, 3 |
+| European Values Study trend file, 1981–2017 (ZA7503) | 3.0.0 | [GESIS](https://search.gesis.org/research_data/ZA7503) | [10.4232/1.14021](https://doi.org/10.4232/1.14021) | Volumes 1, 2, 3 |
+| World Values Survey Wave 7 | 6.0 | [worldvaluessurvey.org](https://www.worldvaluessurvey.org/WVSDocumentationWV7.jsp) | [10.14281/18241.24](https://doi.org/10.14281/18241.24) | Volume 1 |
+| Joint EVS/WVS, 2017–2022 | 5.0 | [worldvaluessurvey.org](https://www.worldvaluessurvey.org/WVSEVSjoint2017.jsp) | [10.14281/18241.26](https://doi.org/10.14281/18241.26) | Volume 1 (Figure 4.2) |
+| V-Dem Country-Year: Full+Others | 14 | [V-Dem dataset archive](https://www.v-dem.net/data/dataset-archive/) | [10.23696/mcwt-fr58](https://doi.org/10.23696/mcwt-fr58) | Volumes 1, 2, 3 |
+| Episodes of Regime Transformation (ERT) | 16 | [ert.csv on V-Dem's GitHub](https://github.com/vdeminstitute/ERT/blob/v16/inst/ert.csv) | [release v16](https://github.com/vdeminstitute/ERT/releases/tag/v16) | Volumes 1, 2, 3 |
 
-**File:** `Trends_VS_1981_2022_Spss_v4_1.sav` (~509 MB)
+Use these versions. V-Dem and ERT revise past years with each release, so newer
+versions will not reproduce the books' numbers exactly.
 
-**Download:** https://www.worldvaluessurvey.org/WVSDocumentationWVL.jsp
-- Select "WVS Trend File (1981-2022)" → SPSS format
+## Which file to choose, and where to put it
 
-**Place in:** `data/raw/wvs_trend/`
+**WVS trend file.** Choose the SPSS download, "WVS_Trend_1981_2022_v4.1 SPSS".
+Save as `data/raw/wvs_trend/Trends_VS_1981_2022_Spss_v4_1.sav` (about 530 MB).
 
-**Citation:**
-Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K.,
-Diez-Medrano, J., Lagos, M., Norris, P., Ponarin, E., & Puranen, B. (Eds.).
-(2022). World Values Survey Trend File (1981–2022) Cross-National Data-Set.
-Version 4.1. JD Systems Institute & WVSA Secretariat.
-https://doi.org/10.14281/18241.27
+> Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano, J., Lagos, M., Norris, P., Ponarin, E., & Puranen, B. (Eds.). (2024). *World Values Survey (1981–2022): Trend file* (Version 4.1) [Data set]. JD Systems Institute & WVSA Secretariat. https://doi.org/10.14281/18241.27
 
----
+**EVS trend file.** Choose the SPSS file `ZA7503_v3-0-0.sav` (about 220 MB).
+Save in `data/raw/evs_trend/`. The file has a malformed metadata record that
+stops most SPSS readers; `code/00_convert_spss.py` works around it.
 
-## 2. WVS Wave 7 Standalone File v6.0
+> EVS. (2022). *EVS trend file 1981–2017* (ZA7503 data file, Version 3.0.0) [Data set]. GESIS Data Archive. https://doi.org/10.4232/1.14021
 
-**File:** `WVS_Cross-National_Wave_7_sav_v6_0.sav`
+**WVS Wave 7.** Choose the CSV download, `WVS_Cross-National_Wave_7_csv_v6_0.csv`.
+Save in `data/raw/wvs_wave7/`.
 
-**Download:** https://www.worldvaluessurvey.org/WVSDocumentationWV7.jsp
+> Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano, J., Lagos, M., Norris, P., Ponarin, E., & Puranen, B. (Eds.). (2024). *World Values Survey: Round seven, country-pooled datafile* (Version 6.0.0) [Data set]. JD Systems Institute & WVSA Secretariat. https://doi.org/10.14281/18241.24
 
-**Place in:** `data/raw/wvs_wave7/`
+**Joint EVS/WVS.** The scripts here do not read this file. It is listed because
+the book uses it for Figure 4.2.
 
-**Citation:**
-Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K.,
-Diez-Medrano, J., Lagos, M., Norris, P., Ponarin, E., & Puranen, B. (Eds.).
-(2022). World Values Survey: Round Seven – Country-Pooled Datafile Version 6.0.
-JD Systems Institute & WVSA Secretariat.
-https://doi.org/10.14281/18241.24
+> EVS/WVS. (2024). *Joint EVS/WVS 2017–2022 dataset (Joint EVS/WVS)* (Version 5.0.0) [Data set]. World Values Survey Association. https://doi.org/10.14281/18241.26
 
----
+**V-Dem.** On the archive page, open version 14 and choose "Country-Year: V-Dem
+Full+Others", CSV. Save as `data/raw/vdem_cy/V-Dem-CY-Full+Others-v14.csv`
+(about 400 MB).
 
-## 3. EVS/WVS Joint File v5.0
+> Coppedge, M., Gerring, J., Knutsen, C. H., Lindberg, S. I., Teorell, J., Altman, D., . . . Ziblatt, D. (2024). *V-Dem dataset v14* [Data set]. Varieties of Democracy (V-Dem) Project, University of Gothenburg. https://doi.org/10.23696/mcwt-fr58
 
-**Download:** https://search.gesis.org/research_data/ZA7503 (search for Joint file)
-  or https://www.worldvaluessurvey.org
+**ERT.** Save as `data/raw/vdem_ert/ert.csv`.
 
-**Place in:** `data/raw/evs_wvs_joint/`
+> Maerz, S. F., Edgell, A. B., Wilson, M. C., Hellmeier, S., & Lindberg, S. I. (2024). Episodes of regime transformation. *Journal of Peace Research, 61*(6), 967–984. https://doi.org/10.1177/00223433231168192
 
-**Citation:**
-EVS/WVSA (2022). European Values Study and World Values Survey: Joint EVS/WVS
-2017-2022 Dataset. GESIS Data Archive & JD Systems Institute.
-https://doi.org/10.4232/1.14023
+## Variable lists
 
----
-
-## 4. EVS Trend File v3.0.0 (ZA7503)
-
-**File:** `ZA7503_v3-0-0.sav` (~217 MB)
-
-**Download:** https://search.gesis.org/research_data/ZA7503
-- Select SPSS format → ZA7503_v3-0-0.sav
-
-**Place in:** `data/raw/evs_trend/`
-
-**Important:** This file contains a malformed multi-response set (MRSETS)
-metadata record that causes standard parsers to fail. `00_convert_spss.py`
-handles this automatically using pyspssio with a patched MRSETS parser.
-
-**Citation:**
-EVS (2022). European Values Study Longitudinal Data File 1981-2021 (EVS Trend).
-GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0.
-https://doi.org/10.4232/1.14021
-
----
-
-## 5. V-Dem Country-Year Dataset v14
-
-**File:** `V-Dem-CY-Full+Others-v14.csv` (~382 MB)
-
-**Download:** https://www.v-dem.net/data/the-v-dem-dataset/
-- Registration required (free academic use)
-
-**Place in:** `data/raw/vdem_cy/`
-
-**Citation:**
-Coppedge, M., Gerring, J., Knutsen, C. H., Lindberg, S. I., Teorell, J.,
-Altman, D., … Ziblatt, D. (2024). V-Dem Dataset v14.
-Varieties of Democracy (V-Dem) Project.
-https://doi.org/10.23696/vdemds24
-
----
-
-## 6. V-Dem Episodes of Regime Transformation (ERT) v16
-
-**File:** `ERT_dataset_v16.csv` (or .xlsx); save the CSV as `ert.csv`, the name the scripts read
-
-**Download:** https://www.v-dem.net/data/dataset-archive/
-- Select "Episodes of Regime Transformation" → v16
-
-**Place in:** `data/raw/vdem_ert/`
-
-**Citation:**
-Maerz, S. F., Edgell, A. B., Wilson, M. C., Hellmeier, S., & Lindberg, S. I.
-(2024). Episodes of regime transformation. Journal of Peace Research, 61(6),
-967–984. https://doi.org/10.1177/00223433231168192
-
----
-
-## Variable Codebooks
-
-Codebook CSVs for the analytic subsets of each survey file are in
-`data/raw/codebooks/`:
-- `wvs_trend_analytic_codebook.csv`
-- `evs_trend_analytic_codebook.csv`
-
-Full codebooks (PDFs) are available from the original download pages and
-are referenced here for convenience but not redistributed in this repository.
+`data/raw/codebooks/` lists the variables taken from the two trend files (names
+and labels only). The full codebooks are on the download pages above.

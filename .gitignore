@@ -4,9 +4,8 @@
 *.dta
 *.por
 
-# Parquet files — too large for standard git; use LFS or exclude
-# Uncomment the line below to exclude parquets from git entirely:
-# *.parquet
+# Parquet files hold survey records — never commit
+*.parquet
 
 # Raw data folders — do not commit raw source files directly
 data/raw/wvs_trend/*.sav
@@ -14,7 +13,9 @@ data/raw/evs_trend/*.sav
 data/raw/vdem_cy/*.csv
 data/raw/vdem_ert/*.csv
 data/raw/wvs_wave7/*.sav
+data/raw/wvs_wave7/*.csv
 data/raw/evs_wvs_joint/*.sav
+data/raw/evs_wvs_joint/*.csv
 data/raw/zips/
 
 # Codebook PDFs (too large for git; available from original sources)

@@ -3,7 +3,6 @@ message: "If you use this code or data pipeline, please cite as below."
 authors:
   - family-names: "Molnar"
     given-names: "Darin R."
-    orcid: "https://orcid.org/[YOUR-ORCID]"
 title: "Demanding Strongmen: Replication Archive"
 version: "1.0.0"
 date-released: 2026-04-06
